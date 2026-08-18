@@ -1,0 +1,8 @@
+# 系统/编辑器杂项
+Thumbs.db
+.DS_Store
+*.log
+
+# 本地临时目录
+.chrome-profile/
+node_modules/

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE RANSOM NOTE · 报纸拼贴勒索信生成器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Oswald:wght@400;500;600&family=Special+Elite&family=Permanent+Marker&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="stamp">URGENT</div>
+    <h1>THE RANSOM NOTE</h1>
+    <p class="sub">报纸拼贴勒索信生成器 · Newspaper Collage Ransom Note Studio</p>
+  </div>
+</header>
+
+<main class="app">
+
+  <!-- ============ 控制面板 ============ -->
+  <section class="panel controls">
+
+    <fieldset class="group">
+      <legend>① 文字内容</legend>
+      <textarea id="txt" rows="7" spellcheck="false"
+        placeholder="在这里输入你的勒索内容…">HELLO SIR
+WE TOOK YOUR NEWSPAPER
+IF YOU WANT IT BACK
+PAY 1000 DOLLARS
+IN UNMARKED COINS
+NO POLICE</textarea>
+      <p class="hint">支持多行；换行会开启新的拼贴行。</p>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>② 英文字体 <small>（可多选，勾选多项时每个字母随机轮换）</small></legend>
+      <div id="fontList" class="font-list"></div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>③ 拼贴粒度</legend>
+      <div class="radio-row" id="modeGroup">
+        <label><input type="radio" name="mode" value="letter" checked><span>每字母</span></label>
+        <label><input type="radio" name="mode" value="word"><span>每单词</span></label>
+        <label><input type="radio" name="mode" value="line"><span>每整行</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>④ 对齐方式</legend>
+      <div class="radio-row" id="alignGroup">
+        <label><input type="radio" name="align" value="left" checked><span>左对齐</span></label>
+        <label><input type="radio" name="align" value="center"><span>居中</span></label>
+        <label><input type="radio" name="align" value="right"><span>右对齐</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>⑤ 混乱程度</legend>
+      <label class="slider">
+        <span>旋转抖动</span>
+        <input type="range" id="rot" min="0" max="24" step="1" value="12">
+        <output id="rotOut">12°</output>
+      </label>
+      <label class="slider">
+        <span>位置漂移</span>
+        <input type="range" id="wob" min="0" max="18" step="1" value="8">
+        <output id="wobOut">8px</output>
+      </label>
+      <label class="slider">
+        <span>纸张混沌度</span>
+        <input type="range" id="paperChaos" min="0" max="100" step="5" value="30">
+        <output id="paperChaosOut">30%</output>
+      </label>
+      <label class="slider">
+        <span>纸片大小随机</span>
+        <input type="range" id="sizeRand" min="0" max="100" step="5" value="40">
+        <output id="sizeRandOut">40%</output>
+      </label>
+      <p class="hint">纸张混沌度越高，每张纸片越像来自不同报纸（随机材质 + 色调差异）；大小随机度让纸片和字号忽大忽小。</p>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>⑥ 报纸材质</legend>
+      <div id="texList" class="tex-list"></div>
+      <label class="check"><input type="checkbox" id="bgTex" checked><span>整版铺满纸张纹理背景</span></label>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>⑦ 墨水颜色</legend>
+      <div class="ink-cap">主颜色</div>
+      <div id="inkMainList" class="ink-list"></div>
+      <label class="slider">
+        <span>主色密度</span>
+        <input type="range" id="inkDens" min="0" max="100" step="5" value="70">
+        <output id="inkDensOut">70%</output>
+      </label>
+      <div class="ink-cap">辅颜色</div>
+      <div id="inkSecondList" class="ink-list"></div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>⑧ 输出分辨率</legend>
+      <div class="radio-row" id="resGroup">
+        <label><input type="radio" name="res" value="1" checked><span>1× 标准</span></label>
+        <label><input type="radio" name="res" value="2"><span>2× 高清</span></label>
+        <label><input type="radio" name="res" value="3"><span>3× 打印级</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>⑨ 存档与预览</legend>
+      <div class="save-row">
+        <input type="text" id="saveName" placeholder="存档名称（留空自动命名）">
+        <button id="btnSaveNote" class="btn btn-small">💾 保存此信</button>
+      </div>
+      <div id="saveList" class="save-list"></div>
+    </fieldset>
+
+    <div class="actions">
+      <button id="btnGen" class="btn btn-primary">✂ 生成拼贴</button>
+      <button id="btnShuffle" class="btn" title="快捷键 R：换一种随机排版">🎲 换种随机 <kbd>R</kbd></button>
+      <button id="btnSave" class="btn btn-save">⬇ 下载 PNG</button>
+      <p class="hint">设置改动即时生效；分辨率等非画面设置不会打乱排版 · 快捷键 <kbd>R</kbd> = 换一种随机排版（在输入框打字时不会触发）</p>
+    </div>
+
+  </section>
+
+  <!-- ============ 预览区 ============ -->
+  <section class="panel preview-panel">
+    <div class="preview-head">
+      <span class="preview-label">PREVIEW</span>
+      <span id="sizeInfo" class="size-info"></span>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="preview"></canvas>
+    </div>
+    <p class="foot-note">生成后点击「下载 PNG」保存成品。字体需联网加载 Google Fonts，未加载成功时自动回退到系统字体。</p>
+  </section>
+
+</main>
+
+<footer class="footer">RANSOM NOTE STUDIO · 纯前端 Canvas 生成 · 数据不出浏览器</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
